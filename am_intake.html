@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QBR Account Manager Intake Form</title>
+<style>
+  :root {
+    --amp-navy: #0a1628;
+    --amp-blue: #1a3a5c;
+    --amp-accent: #2d7dd2;
+    --amp-light: #e8f0fe;
+    --amp-success: #27ae60;
+    --amp-warn: #f39c12;
+    --amp-danger: #e74c3c;
+    --amp-text: #1a1a2e;
+    --amp-muted: #6c757d;
+    --amp-border: #d0d7de;
+    --amp-bg: #f6f8fa;
+    --amp-white: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--amp-bg);
+    color: var(--amp-text);
+    line-height: 1.6;
+  }
+
+  .header {
+    background: linear-gradient(135deg, var(--amp-navy), var(--amp-blue));
+    color: white;
+    padding: 2rem 0;
+    text-align: center;
+  }
+
+  .header h1 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .header .subtitle {
+    font-size: 0.95rem;
+    opacity: 0.8;
+    margin-top: 0.5rem;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+  }
+
+  .section {
+    background: var(--amp-white);
+    border: 1px solid var(--amp-border);
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+
+  .section-header {
+    background: var(--amp-light);
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--amp-border);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-header .badge {
+    background: var(--amp-accent);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .section-header h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .section-body { padding: 1.5rem; }
+
+  .pre-populated-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .pre-populated-item {
+    background: var(--amp-bg);
+    border: 1px solid var(--amp-border);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+  }
+
+  .pre-populated-item .label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--amp-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .pre-populated-item .value {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--amp-text);
+  }
+
+  .pre-populated-item .value.loading {
+    color: var(--amp-muted);
+    font-style: italic;
+  }
+
+  .field-group { margin-bottom: 1.5rem; }
+  .field-group:last-child { margin-bottom: 0; }
+
+  .field-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .field-group .hint {
+    font-size: 0.85rem;
+    color: var(--amp-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .field-group textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--amp-border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    resize: vertical;
+    transition: border-color 0.15s;
+  }
+
+  .field-group textarea:focus {
+    outline: none;
+    border-color: var(--amp-accent);
+    box-shadow: 0 0 0 3px rgba(45, 125, 210, 0.15);
+  }
+
+  .radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .radio-option {
+    position: relative;
+  }
+
+  .radio-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .radio-option label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    border: 2px solid var(--amp-border);
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.15s;
+  }
+
+  .radio-option label .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .radio-option input[type="radio"]:checked + label {
+    border-color: var(--amp-accent);
+    background: rgba(45, 125, 210, 0.06);
+    font-weight: 600;
+  }
+
+  .radio-option[data-value="strong"] label .dot { background: var(--amp-success); }
+  .radio-option[data-value="stable"] label .dot { background: var(--amp-accent); }
+  .radio-option[data-value="attention"] label .dot { background: var(--amp-warn); }
+  .radio-option[data-value="risk"] label .dot { background: var(--amp-danger); }
+
+  .actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 0.75rem 2rem;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--amp-accent);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: #2468b0;
+  }
+
+  .btn-secondary {
+    background: var(--amp-white);
+    color: var(--amp-text);
+    border: 1px solid var(--amp-border);
+  }
+
+  .btn-secondary:hover {
+    background: var(--amp-bg);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    color: white;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 1000;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .toast.success { background: var(--amp-success); }
+  .toast.error { background: var(--amp-danger); }
+
+  .yaml-preview {
+    display: none;
+    margin-top: 1.5rem;
+  }
+
+  .yaml-preview.visible { display: block; }
+
+  .yaml-preview pre {
+    background: var(--amp-navy);
+    color: #a8d8a8;
+    padding: 1.25rem;
+    border-radius: 8px;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .yaml-preview .copy-btn {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    padding: 0.4rem 1rem;
+  }
+
+  @media (max-width: 600px) {
+    .pre-populated-grid { grid-template-columns: 1fr; }
+    .radio-group { flex-direction: column; }
+    .actions { flex-direction: column; }
+    .btn { width: 100%; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>QBR Account Manager Intake</h1>
+  <p class="subtitle">Internal context form &mdash; provide background the data cannot capture</p>
+</div>
+
+<div class="container">
+  <form id="amIntakeForm" autocomplete="off">
+
+    <!-- PRE-POPULATED SECTION -->
+    <div class="section">
+      <div class="section-header">
+        <span class="badge">Auto</span>
+        <h2>Pre-Populated Fields</h2>
+      </div>
+      <div class="section-body">
+        <p class="hint" style="margin-bottom: 1rem;">These fields are pulled automatically from AMP data. Verify accuracy before proceeding.</p>
+        <div class="pre-populated-grid">
+          <div class="pre-populated-item">
+            <div class="label">Tenant Name</div>
+            <div class="value" id="tenantName">Zips Car Wash</div>
+            <input type="hidden" name="tenant_name" value="Zips Car Wash">
+          </div>
+          <div class="pre-populated-item">
+            <div class="label">Tenant ID</div>
+            <div class="value" id="tenantId">3frpj1p40vbnhrqs5zj1dl13b25nlbm2</div>
+            <input type="hidden" name="tenant_id" value="3frpj1p40vbnhrqs5zj1dl13b25nlbm2">
+          </div>
+          <div class="pre-populated-item">
+            <div class="label">Review Period</div>
+            <div class="value" id="reviewPeriod">Q1 2026</div>
+            <input type="hidden" name="review_period" value="Q1-2026">
+          </div>
+          <div class="pre-populated-item">
+            <div class="label">Location Count</div>
+            <div class="value" id="locationCount">264</div>
+            <input type="hidden" name="location_count" value="264">
+          </div>
+          <div class="pre-populated-item">
+            <div class="label">Active Members</div>
+            <div class="value" id="activeMembers">264,000</div>
+            <input type="hidden" name="active_members" value="264000">
+          </div>
+          <div class="pre-populated-item">
+            <div class="label">Account Manager</div>
+            <div class="value" id="accountManager">Marvin Nunez Sanchez</div>
+            <input type="hidden" name="account_manager" value="Marvin Nunez Sanchez">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AM INPUT SECTION -->
+    <div class="section">
+      <div class="section-header">
+        <span class="badge">Required</span>
+        <h2>Account Manager Context</h2>
+      </div>
+      <div class="section-body">
+
+        <!-- Field 3: Key Initiatives -->
+        <div class="field-group">
+          <label for="keyInitiatives">Key Initiatives This Quarter</label>
+          <p class="hint">List product launches, pricing changes, pilot programs, or marketing campaigns active this quarter. These explain data anomalies the engine detects.</p>
+          <textarea id="keyInitiatives" name="key_initiatives" placeholder="e.g., Launched price migration from $29.99 to $34.99 on Pro tier in February. Rolled out retention bot v2 to Florida region. New kiosk UI deployed at 40 locations."></textarea>
+        </div>
+
+        <!-- Field 4: Known Disruptions -->
+        <div class="field-group">
+          <label for="knownDisruptions">Known Operational Disruptions</label>
+          <p class="hint">Location closures, renovations, weather events, equipment outages, staffing changes. The engine will suppress false flags for disrupted locations.</p>
+          <textarea id="knownDisruptions" name="known_disruptions" placeholder="e.g., 3 Florida locations closed Jan 15-Feb 10 for tunnel renovation. Winter storm impacted Northeast region Jan 20-25. New GM at Nashville district started Feb 1."></textarea>
+        </div>
+
+        <!-- Field 5: Prior Action Items -->
+        <div class="field-group">
+          <label for="priorActions">Prior QBR Action Item Status</label>
+          <p class="hint">Update status on action items from the previous QBR. The engine will map these to data outcomes where possible.</p>
+          <textarea id="priorActions" name="prior_action_status" placeholder="e.g., 1. Deploy retention bot to Florida [DONE - Feb 15]. 2. Review attendant training at bottom 10 locations [IN PROGRESS]. 3. Launch Basic Plus tier migration campaign [NOT STARTED]."></textarea>
+        </div>
+
+        <!-- Field 6: Relationship Health -->
+        <div class="field-group">
+          <label>Client Relationship Health</label>
+          <p class="hint">This shapes the QBR narrative tone: celebratory for strong relationships, supportive for at-risk.</p>
+          <div class="radio-group">
+            <div class="radio-option" data-value="strong">
+              <input type="radio" id="health_strong" name="relationship_health" value="strong_and_growing">
+              <label for="health_strong"><span class="dot"></span> Strong &amp; Growing</label>
+            </div>
+            <div class="radio-option" data-value="stable">
+              <input type="radio" id="health_stable" name="relationship_health" value="stable">
+              <label for="health_stable"><span class="dot"></span> Stable</label>
+            </div>
+            <div class="radio-option" data-value="attention">
+              <input type="radio" id="health_attention" name="relationship_health" value="needs_attention">
+              <label for="health_attention"><span class="dot"></span> Needs Attention</label>
+            </div>
+            <div class="radio-option" data-value="risk">
+              <input type="radio" id="health_risk" name="relationship_health" value="at_risk">
+              <label for="health_risk"><span class="dot"></span> At Risk</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Field 7: Topics to Highlight -->
+        <div class="field-group">
+          <label for="sensitiveTopics">Topics to Highlight or Handle Carefully</label>
+          <p class="hint">Specific deep dives the client requested, or sensitive areas to frame carefully. This ensures requested topics appear in the QBR and sensitive issues are handled with appropriate context.</p>
+          <textarea id="sensitiveTopics" name="sensitive_topics" placeholder="e.g., Client wants deep dive on Southeast region performance. Do NOT lead with churn numbers - they're aware and working on it. Highlight attendant conversion improvements."></textarea>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" onclick="previewYAML()">Preview YAML</button>
+      <button type="button" class="btn btn-secondary" onclick="downloadYAML()">Download YAML</button>
+      <button type="submit" class="btn btn-primary">Save &amp; Continue</button>
+    </div>
+
+    <!-- YAML PREVIEW -->
+    <div class="yaml-preview" id="yamlPreview">
+      <pre id="yamlContent"></pre>
+      <button type="button" class="btn btn-secondary copy-btn" onclick="copyYAML()">Copy to Clipboard</button>
+    </div>
+
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── URL param pre-population ──
+  // Usage: am_intake.html?tenant_name=Zips+Car+Wash&tenant_id=abc123&period=Q1-2026&locations=264&members=264000&am=Marvin+Nunez+Sanchez
+  (function() {
+    const params = new URLSearchParams(window.location.search);
+    const map = {
+      tenant_name: { hidden: 'tenant_name', display: 'tenantName' },
+      tenant_id:   { hidden: 'tenant_id',   display: 'tenantId' },
+      period:      { hidden: 'review_period', display: 'reviewPeriod', formatDisplay: v => v.replace(/-/g, ' ') },
+      locations:   { hidden: 'location_count', display: 'locationCount' },
+      members:     { hidden: 'active_members', display: 'activeMembers', formatDisplay: v => Number(v).toLocaleString() },
+      am:          { hidden: 'account_manager', display: 'accountManager' }
+    };
+    for (const [param, targets] of Object.entries(map)) {
+      const val = params.get(param);
+      if (!val) continue;
+      const hidden = document.querySelector(`input[name="${targets.hidden}"]`);
+      if (hidden) hidden.value = val;
+      if (targets.display) {
+        const el = document.getElementById(targets.display);
+        if (el) el.textContent = targets.formatDisplay ? targets.formatDisplay(val) : val;
+      }
+    }
+  })();
+
+  function getFormData() {
+    const form = document.getElementById('amIntakeForm');
+    const fd = new FormData(form);
+    const data = {};
+    for (const [key, val] of fd.entries()) {
+      data[key] = val;
+    }
+    return data;
+  }
+
+  function toYAML(data) {
+    const ts = new Date().toISOString();
+    let yaml = `# QBR Account Manager Intake Form\n`;
+    yaml += `# Generated: ${ts}\n`;
+    yaml += `# Form: AM Internal (Form A)\n`;
+    yaml += `---\n`;
+    yaml += `form_type: am_internal\n`;
+    yaml += `generated_at: "${ts}"\n\n`;
+
+    yaml += `# Pre-populated (auto-pulled from AMP data)\n`;
+    yaml += `tenant:\n`;
+    yaml += `  name: "${esc(data.tenant_name || '')}"\n`;
+    yaml += `  id: "${esc(data.tenant_id || '')}"\n`;
+    yaml += `  review_period: "${esc(data.review_period || '')}"\n`;
+    yaml += `  location_count: ${data.location_count || 0}\n`;
+    yaml += `  active_members: ${data.active_members || 0}\n`;
+    yaml += `  account_manager: "${esc(data.account_manager || '')}"\n\n`;
+
+    yaml += `# Account Manager Input\n`;
+    yaml += `am_context:\n`;
+    yaml += `  key_initiatives: |\n${indent(data.key_initiatives || 'N/A')}\n`;
+    yaml += `  known_disruptions: |\n${indent(data.known_disruptions || 'N/A')}\n`;
+    yaml += `  prior_action_status: |\n${indent(data.prior_action_status || 'N/A')}\n`;
+    yaml += `  relationship_health: "${esc(data.relationship_health || 'not_selected')}"\n`;
+    yaml += `  sensitive_topics: |\n${indent(data.sensitive_topics || 'N/A')}\n`;
+
+    return yaml;
+  }
+
+  function esc(s) { return s.replace(/"/g, '\\"'); }
+
+  function indent(text) {
+    return text.split('\n').map(l => '    ' + l).join('\n');
+  }
+
+  function previewYAML() {
+    const data = getFormData();
+    const yaml = toYAML(data);
+    document.getElementById('yamlContent').textContent = yaml;
+    document.getElementById('yamlPreview').classList.add('visible');
+  }
+
+  function copyYAML() {
+    const yaml = document.getElementById('yamlContent').textContent;
+    navigator.clipboard.writeText(yaml).then(() => {
+      showToast('YAML copied to clipboard', 'success');
+    }).catch(() => {
+      showToast('Copy failed - select and copy manually', 'error');
+    });
+  }
+
+  function downloadYAML() {
+    const data = getFormData();
+    const yaml = toYAML(data);
+    const tenant = (data.tenant_name || 'tenant').toLowerCase().replace(/\s+/g, '_');
+    const period = (data.review_period || 'period').replace(/\s+/g, '-');
+    const filename = `am_intake_${tenant}_${period}.yaml`;
+
+    const blob = new Blob([yaml], { type: 'text/yaml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`Downloaded ${filename}`, 'success');
+  }
+
+  function validateForm() {
+    const required = [
+      { id: 'keyInitiatives', name: 'Key Initiatives' },
+      { id: 'knownDisruptions', name: 'Known Disruptions' },
+      { id: 'priorActions', name: 'Prior Action Item Status' },
+      { id: 'sensitiveTopics', name: 'Topics to Highlight' }
+    ];
+
+    for (const field of required) {
+      if (!document.getElementById(field.id).value.trim()) {
+        showToast(`Please fill in "${field.name}"`, 'error');
+        document.getElementById(field.id).focus();
+        return false;
+      }
+    }
+
+    const health = document.querySelector('input[name="relationship_health"]:checked');
+    if (!health) {
+      showToast('Please select Client Relationship Health', 'error');
+      return false;
+    }
+
+    return true;
+  }
+
+  document.getElementById('amIntakeForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    const data = getFormData();
+    const yaml = toYAML(data);
+
+    // Save to localStorage as a fallback
+    const key = `am_intake_${data.tenant_id}_${data.review_period}`;
+    localStorage.setItem(key, yaml);
+
+    // Auto-download the YAML file
+    downloadYAML();
+
+    showToast('AM Intake saved successfully', 'success');
+  });
+
+  function showToast(msg, type) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = `toast ${type} show`;
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+</script>
+
+</body>
+</html>

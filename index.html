@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quarterly Business Review &mdash; Client Intake</title>
+<style>
+  :root {
+    --amp-navy: #0a1628;
+    --amp-blue: #1a3a5c;
+    --amp-accent: #2d7dd2;
+    --amp-light: #e8f0fe;
+    --amp-success: #27ae60;
+    --amp-warn: #f39c12;
+    --amp-danger: #e74c3c;
+    --amp-text: #1a1a2e;
+    --amp-muted: #6c757d;
+    --amp-border: #d0d7de;
+    --amp-bg: #f6f8fa;
+    --amp-white: #ffffff;
+    --amp-gradient: linear-gradient(135deg, #0a1628, #1a3a5c);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--amp-bg);
+    color: var(--amp-text);
+    line-height: 1.6;
+  }
+
+  .header {
+    background: var(--amp-gradient);
+    color: white;
+    padding: 2.5rem 0 2rem;
+    text-align: center;
+  }
+
+  .header .logo {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 0.5rem;
+  }
+
+  .header h1 {
+    font-size: 1.85rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .header .subtitle {
+    font-size: 1rem;
+    opacity: 0.8;
+    margin-top: 0.5rem;
+    max-width: 550px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .header .meta {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 1.25rem;
+    font-size: 0.9rem;
+    opacity: 0.75;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+  }
+
+  .intro-card {
+    background: var(--amp-white);
+    border: 1px solid var(--amp-border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    border-left: 4px solid var(--amp-accent);
+  }
+
+  .intro-card p {
+    font-size: 0.95rem;
+    color: var(--amp-muted);
+  }
+
+  .section {
+    background: var(--amp-white);
+    border: 1px solid var(--amp-border);
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+
+  .section-header {
+    background: var(--amp-light);
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--amp-border);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-header .step {
+    background: var(--amp-accent);
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .section-header h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .section-body { padding: 1.5rem; }
+
+  .field-group { margin-bottom: 1.5rem; }
+  .field-group:last-child { margin-bottom: 0; }
+
+  .field-group label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .field-group .hint {
+    font-size: 0.85rem;
+    color: var(--amp-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .field-group textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--amp-border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    resize: vertical;
+    transition: border-color 0.15s;
+  }
+
+  .field-group textarea:focus {
+    outline: none;
+    border-color: var(--amp-accent);
+    box-shadow: 0 0 0 3px rgba(45, 125, 210, 0.15);
+  }
+
+  .char-count {
+    font-size: 0.75rem;
+    color: var(--amp-muted);
+    text-align: right;
+    margin-top: 0.25rem;
+  }
+
+  /* Radio / Single-select cards */
+  .option-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .option-card {
+    position: relative;
+  }
+
+  .option-card input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .option-card label {
+    display: block;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--amp-border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .option-card label .option-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .option-card label .option-desc {
+    font-size: 0.85rem;
+    color: var(--amp-muted);
+    margin-top: 0.15rem;
+  }
+
+  .option-card input[type="radio"]:checked + label {
+    border-color: var(--amp-accent);
+    background: rgba(45, 125, 210, 0.05);
+  }
+
+  .option-card input[type="radio"]:checked + label .option-title {
+    color: var(--amp-accent);
+  }
+
+  /* Multi-select checkboxes */
+  .checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .checkbox-pill {
+    position: relative;
+  }
+
+  .checkbox-pill input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .checkbox-pill label {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--amp-border);
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .checkbox-pill input[type="checkbox"]:checked + label {
+    border-color: var(--amp-accent);
+    background: var(--amp-accent);
+    color: white;
+  }
+
+  /* Drag-to-rank sortable list */
+  .rank-list {
+    list-style: none;
+    margin-top: 0.5rem;
+    counter-reset: rank;
+  }
+
+  .rank-item {
+    counter-increment: rank;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+    background: var(--amp-white);
+    border: 1px solid var(--amp-border);
+    border-radius: 6px;
+    cursor: grab;
+    transition: box-shadow 0.15s, border-color 0.15s;
+    user-select: none;
+  }
+
+  .rank-item:active { cursor: grabbing; }
+
+  .rank-item.dragging {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border-color: var(--amp-accent);
+    opacity: 0.9;
+  }
+
+  .rank-item .rank-number {
+    background: var(--amp-accent);
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .rank-item .rank-number::before {
+    content: counter(rank);
+  }
+
+  .rank-item .grip {
+    color: var(--amp-muted);
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    cursor: grab;
+  }
+
+  .rank-item .rank-label {
+    font-weight: 500;
+    font-size: 0.95rem;
+    flex-grow: 1;
+  }
+
+  /* Goals conditional */
+  .goals-text-wrapper {
+    display: none;
+    margin-top: 1rem;
+  }
+
+  .goals-text-wrapper.visible { display: block; }
+
+  /* Progress bar */
+  .progress-bar {
+    background: var(--amp-border);
+    height: 6px;
+    border-radius: 3px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+
+  .progress-bar .fill {
+    background: var(--amp-accent);
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    font-size: 0.8rem;
+    color: var(--amp-muted);
+    margin-bottom: 0.5rem;
+    text-align: right;
+  }
+
+  /* Actions */
+  .actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 0.75rem 2rem;
+    border: none;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-primary { background: var(--amp-accent); color: white; }
+  .btn-primary:hover { background: #2468b0; }
+  .btn-secondary { background: var(--amp-white); color: var(--amp-text); border: 1px solid var(--amp-border); }
+  .btn-secondary:hover { background: var(--amp-bg); }
+
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    color: white;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 1000;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { background: var(--amp-success); }
+  .toast.error { background: var(--amp-danger); }
+
+  .yaml-preview { display: none; margin-top: 1.5rem; }
+  .yaml-preview.visible { display: block; }
+
+  .yaml-preview pre {
+    background: var(--amp-navy);
+    color: #a8d8a8;
+    padding: 1.25rem;
+    border-radius: 8px;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  @media (max-width: 600px) {
+    .header .meta { flex-direction: column; gap: 0.25rem; }
+    .checkbox-group { flex-direction: column; }
+    .actions { flex-direction: column; }
+    .btn { width: 100%; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">AMP Memberships</div>
+  <h1>Quarterly Business Review Intake</h1>
+  <p class="subtitle">Help us tailor your review to what matters most. Takes about 5 minutes.</p>
+  <div class="meta">
+    <span id="headerTenant">Zips Car Wash</span>
+    <span id="headerPeriod">Q1 2026</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="intro-card">
+    <p>Your responses shape the focus, depth, and priorities of your upcoming QBR. The more context you share, the more targeted and actionable your review will be.</p>
+  </div>
+
+  <div class="progress-label" id="progressLabel">0 of 10 completed</div>
+  <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+
+  <form id="clientIntakeForm" autocomplete="off">
+    <input type="hidden" name="tenant_name" value="Zips Car Wash">
+    <input type="hidden" name="tenant_id" value="3frpj1p40vbnhrqs5zj1dl13b25nlbm2">
+    <input type="hidden" name="review_period" value="Q1-2026">
+
+    <!-- ===== TEXT SECTION (5 text fields) ===== -->
+    <div class="section">
+      <div class="section-header">
+        <div class="step">1</div>
+        <h2>Your Perspective</h2>
+      </div>
+      <div class="section-body">
+
+        <!-- Q1: Wins -->
+        <div class="field-group">
+          <label for="q1_wins">What were your biggest wins this quarter?</label>
+          <p class="hint">Achievements, milestones, campaigns, team accomplishments &mdash; we want to celebrate these in the review.</p>
+          <textarea id="q1_wins" name="client_wins" data-track placeholder="e.g., Launched loyalty program across 50 locations, hit 250K active members milestone, attendant conversion rate improved to 16%."></textarea>
+        </div>
+
+        <!-- Q2: Challenges -->
+        <div class="field-group">
+          <label for="q2_challenges">What challenges or concerns are top of mind?</label>
+          <p class="hint">Pain points, market pressures, areas where results did not meet expectations. We will prioritize investigating these in the data.</p>
+          <textarea id="q2_challenges" name="client_challenges" data-track placeholder="e.g., Churn spiked in February, concerned about Southeast region performance, competitor opened 3 locations near our Florida sites."></textarea>
+        </div>
+
+        <!-- Q3: Priorities -->
+        <div class="field-group">
+          <label for="q3_priorities">What are your top priorities for next quarter?</label>
+          <p class="hint">Growth initiatives, cost reduction targets, new programs. We will align recommendations with your direction.</p>
+          <textarea id="q3_priorities" name="client_priorities" data-track placeholder="e.g., Reduce voluntary churn below 4%, expand fleet program, test new pricing tier, improve app engagement in Midwest."></textarea>
+        </div>
+
+        <!-- Q4: Spotlight -->
+        <div class="field-group">
+          <label for="q4_spotlight">Any locations or regions you'd like us to spotlight?</label>
+          <p class="hint">New locations, underperformers, pilots, expanding markets. We will create dedicated deep-dive sections for these.</p>
+          <textarea id="q4_spotlight" name="spotlight_locations" data-track placeholder="e.g., Deep dive on the 5 new Texas locations opened this quarter. Spotlight Nashville district for attendant performance review."></textarea>
+        </div>
+
+        <!-- Q5: Anything else -->
+        <div class="field-group">
+          <label for="q5_other">Anything else we should know? <span style="font-weight: 400; color: var(--amp-muted);">(optional)</span></label>
+          <p class="hint">Competitive dynamics, seasonal factors, upcoming decisions &mdash; any context that helps us tell a better story with your data.</p>
+          <textarea id="q5_other" name="additional_context" data-track placeholder="e.g., Board meeting in May, considering acquisition of 20 locations in Ohio, seasonal drop-off expected in summer."></textarea>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== SELECT / RANK SECTION (5 fields) ===== -->
+    <div class="section">
+      <div class="section-header">
+        <div class="step">2</div>
+        <h2>Focus &amp; Preferences</h2>
+      </div>
+      <div class="section-body">
+
+        <!-- Q6: KPI Priority Ranking -->
+        <div class="field-group">
+          <label>Rank these KPIs by importance to your business right now</label>
+          <p class="hint">Drag to reorder. #1 = most important. This determines which metrics get the deepest analysis.</p>
+          <ul class="rank-list" id="kpiRankList">
+            <li class="rank-item" draggable="true" data-kpi="member_growth"><span class="rank-number"></span><span class="grip">&#x2630;</span><span class="rank-label">Member Growth</span></li>
+            <li class="rank-item" draggable="true" data-kpi="churn_reduction"><span class="rank-number"></span><span class="grip">&#x2630;</span><span class="rank-label">Churn Reduction</span></li>
+            <li class="rank-item" draggable="true" data-kpi="revenue_per_location"><span class="rank-number"></span><span class="grip">&#x2630;</span><span class="rank-label">Revenue per Location</span></li>
+            <li class="rank-item" draggable="true" data-kpi="conversion_rate"><span class="rank-number"></span><span class="grip">&#x2630;</span><span class="rank-label">Conversion Rate</span></li>
+            <li class="rank-item" draggable="true" data-kpi="member_engagement"><span class="rank-number"></span><span class="grip">&#x2630;</span><span class="rank-label">Member Engagement (washes/member)</span></li>
+            <li class="rank-item" draggable="true" data-kpi="avg_ticket"><span class="rank-number"></span><span class="grip">&#x2630;</span><span class="rank-label">Average Ticket Value</span></li>
+            <li class="rank-item" draggable="true" data-kpi="plan_mix"><span class="rank-number"></span><span class="grip">&#x2630;</span><span class="rank-label">Plan Mix (% premium tiers)</span></li>
+            <li class="rank-item" draggable="true" data-kpi="retention_bot"><span class="rank-number"></span><span class="grip">&#x2630;</span><span class="rank-label">Retention Bot Effectiveness</span></li>
+          </ul>
+        </div>
+
+        <!-- Q7: Review Focus -->
+        <div class="field-group">
+          <label>What would make this QBR most valuable?</label>
+          <p class="hint">Choose the approach that best fits where you are right now.</p>
+          <div class="option-cards">
+            <div class="option-card">
+              <input type="radio" id="focus_celebrate" name="review_focus" value="celebrate_wins" data-track>
+              <label for="focus_celebrate">
+                <div class="option-title">Celebrate wins &amp; show progress</div>
+                <div class="option-desc">Highlight achievements, demonstrate ROI, show momentum.</div>
+              </label>
+            </div>
+            <div class="option-card">
+              <input type="radio" id="focus_problems" name="review_focus" value="identify_problems" data-track>
+              <label for="focus_problems">
+                <div class="option-title">Identify problems &amp; get actionable fixes</div>
+                <div class="option-desc">Root-cause analysis on underperformance, concrete action steps.</div>
+              </label>
+            </div>
+            <div class="option-card">
+              <input type="radio" id="focus_strategic" name="review_focus" value="strategic_planning" data-track>
+              <label for="focus_strategic">
+                <div class="option-title">Strategic planning &mdash; help decide what's next</div>
+                <div class="option-desc">Forward-looking analysis, opportunity sizing, scenario modeling.</div>
+              </label>
+            </div>
+            <div class="option-card">
+              <input type="radio" id="focus_balanced" name="review_focus" value="balanced" data-track>
+              <label for="focus_balanced">
+                <div class="option-title">Balanced retrospective + forward-looking</div>
+                <div class="option-desc">Equal mix of what happened, what it means, and what to do next.</div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q8: Comparison Axes (multi-select) -->
+        <!-- (was Q9; Q8 "review depth" removed — we decide depth internally) -->
+        <div class="field-group">
+          <label>Which comparisons matter most?</label>
+          <p class="hint">Select all that apply. These determine the benchmark axes shown throughout the review.</p>
+          <div class="checkbox-group">
+            <div class="checkbox-pill">
+              <input type="checkbox" id="cmp_qoq" name="comparisons" value="qoq" checked data-track>
+              <label for="cmp_qoq">vs Prior Quarter (QoQ)</label>
+            </div>
+            <div class="checkbox-pill">
+              <input type="checkbox" id="cmp_yoy" name="comparisons" value="yoy" data-track>
+              <label for="cmp_yoy">vs Same Quarter Last Year (YoY)</label>
+            </div>
+            <div class="checkbox-pill">
+              <input type="checkbox" id="cmp_bench" name="comparisons" value="industry_benchmark" data-track>
+              <label for="cmp_bench">vs Industry Benchmark</label>
+            </div>
+            <div class="checkbox-pill">
+              <input type="checkbox" id="cmp_goals" name="comparisons" value="vs_goals" data-track>
+              <label for="cmp_goals">vs Our Goals/Targets</label>
+            </div>
+            <div class="checkbox-pill">
+              <input type="checkbox" id="cmp_spread" name="comparisons" value="location_spread" data-track>
+              <label for="cmp_spread">Top vs Bottom Locations</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q9: Goals -->
+        <div class="field-group">
+          <label>Do you have annual goals to track?</label>
+          <p class="hint">If you share your targets, we will show progress toward each goal in the review.</p>
+          <div class="option-cards">
+            <div class="option-card">
+              <input type="radio" id="goals_share" name="goals_status" value="share_new" data-track onchange="toggleGoalsText()">
+              <label for="goals_share">
+                <div class="option-title">Yes &mdash; I will share them below</div>
+                <div class="option-desc">Enter your annual KPI targets and we will track progress.</div>
+              </label>
+            </div>
+            <div class="option-card">
+              <input type="radio" id="goals_prior" name="goals_status" value="use_prior" data-track onchange="toggleGoalsText()">
+              <label for="goals_prior">
+                <div class="option-title">Yes &mdash; use goals from our last QBR</div>
+                <div class="option-desc">We will carry forward the targets from your previous review.</div>
+              </label>
+            </div>
+            <div class="option-card">
+              <input type="radio" id="goals_skip" name="goals_status" value="skip" data-track onchange="toggleGoalsText()">
+              <label for="goals_skip">
+                <div class="option-title">Not yet &mdash; skip goal tracking</div>
+                <div class="option-desc">No problem. We will focus on trends and benchmarks instead.</div>
+              </label>
+            </div>
+          </div>
+          <div class="goals-text-wrapper" id="goalsTextWrapper">
+            <textarea id="goalsText" name="goals_text" placeholder="e.g., Voluntary churn < 4%, Involuntary churn < 4%, Conversion rate > 14%, Membership growth > 30%, Fleet revenue > $1.2M, Rewash rate < 0.5%, Member visits > 3/month, P-Mix > 45%." style="width:100%; min-height:90px; padding:0.75rem 1rem; border:1px solid var(--amp-border); border-radius:6px; font-family:inherit; font-size:0.95rem; resize:vertical;"></textarea>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== FINAL OPEN-ENDED ===== -->
+    <div class="section">
+      <div class="section-header">
+        <div class="step">3</div>
+        <h2>Final Thoughts</h2>
+      </div>
+      <div class="section-body">
+        <div class="field-group">
+          <label for="q10_final_thoughts">Any additional thoughts or context helpful for this upcoming review? <span style="font-weight: 400; color: var(--amp-muted);">(optional)</span></label>
+          <p class="hint">Anything we haven't covered — upcoming decisions, internal dynamics, things you want us to be aware of going in.</p>
+          <textarea id="q10_final_thoughts" name="final_thoughts" data-track placeholder="e.g., We're presenting this QBR to our board next month. Our VP of Ops is new and wants to understand regional performance differences. We may be switching POS vendors in Q3."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" onclick="previewYAML()">Preview YAML</button>
+      <button type="button" class="btn btn-secondary" onclick="downloadYAML()">Download YAML</button>
+      <button type="submit" class="btn btn-primary">Submit Intake</button>
+    </div>
+
+    <!-- YAML PREVIEW -->
+    <div class="yaml-preview" id="yamlPreview">
+      <pre id="yamlContent"></pre>
+      <button type="button" class="btn btn-secondary" style="margin-top:0.5rem; font-size:0.85rem; padding:0.4rem 1rem;" onclick="copyYAML()">Copy to Clipboard</button>
+    </div>
+
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── URL param pre-population ──
+  // Usage: client_intake.html?tenant_name=Zips+Car+Wash&tenant_id=abc123&period=Q1-2026
+  (function() {
+    const params = new URLSearchParams(window.location.search);
+    const map = {
+      tenant_name: { hidden: 'tenant_name', display: 'headerTenant' },
+      tenant_id:   { hidden: 'tenant_id',   display: null },
+      period:      { hidden: 'review_period', display: 'headerPeriod' }
+    };
+    for (const [param, targets] of Object.entries(map)) {
+      const val = params.get(param);
+      if (!val) continue;
+      const hidden = document.querySelector(`input[name="${targets.hidden}"]`);
+      if (hidden) hidden.value = val;
+      if (targets.display) {
+        const el = document.getElementById(targets.display);
+        if (el) el.textContent = val.replace(/-/g, ' ');
+      }
+    }
+  })();
+
+  // ── Drag-to-rank sorting ──
+  const rankList = document.getElementById('kpiRankList');
+  let dragItem = null;
+
+  rankList.addEventListener('dragstart', (e) => {
+    dragItem = e.target.closest('.rank-item');
+    if (dragItem) {
+      dragItem.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    }
+  });
+
+  rankList.addEventListener('dragend', () => {
+    if (dragItem) dragItem.classList.remove('dragging');
+    dragItem = null;
+    updateProgress();
+  });
+
+  rankList.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    const afterElem = getDragAfterElement(rankList, e.clientY);
+    if (afterElem == null) {
+      rankList.appendChild(dragItem);
+    } else {
+      rankList.insertBefore(dragItem, afterElem);
+    }
+  });
+
+  function getDragAfterElement(container, y) {
+    const items = [...container.querySelectorAll('.rank-item:not(.dragging)')];
+    return items.reduce((closest, child) => {
+      const box = child.getBoundingClientRect();
+      const offset = y - box.top - box.height / 2;
+      if (offset < 0 && offset > closest.offset) {
+        return { offset, element: child };
+      }
+      return closest;
+    }, { offset: Number.NEGATIVE_INFINITY }).element;
+  }
+
+  // ── Touch support for drag ranking ──
+  let touchItem = null;
+  let touchClone = null;
+  let touchOffsetY = 0;
+
+  rankList.addEventListener('touchstart', (e) => {
+    const item = e.target.closest('.rank-item');
+    if (!item) return;
+    touchItem = item;
+    const rect = item.getBoundingClientRect();
+    touchOffsetY = e.touches[0].clientY - rect.top;
+    item.classList.add('dragging');
+  }, { passive: true });
+
+  rankList.addEventListener('touchmove', (e) => {
+    if (!touchItem) return;
+    e.preventDefault();
+    const y = e.touches[0].clientY;
+    const afterElem = getDragAfterElement(rankList, y);
+    if (afterElem == null) {
+      rankList.appendChild(touchItem);
+    } else {
+      rankList.insertBefore(touchItem, afterElem);
+    }
+  }, { passive: false });
+
+  rankList.addEventListener('touchend', () => {
+    if (touchItem) touchItem.classList.remove('dragging');
+    touchItem = null;
+    updateProgress();
+  });
+
+  // ── Goals toggle ──
+  function toggleGoalsText() {
+    const sel = document.querySelector('input[name="goals_status"]:checked');
+    const wrapper = document.getElementById('goalsTextWrapper');
+    wrapper.classList.toggle('visible', sel && sel.value === 'share_new');
+    updateProgress();
+  }
+
+  // ── Progress tracking ──
+  function updateProgress() {
+    let filled = 0;
+    const total = 10;
+
+    // Text fields (Q1-Q4 required, Q5 optional but counts)
+    ['q1_wins', 'q2_challenges', 'q3_priorities', 'q4_spotlight'].forEach(id => {
+      if (document.getElementById(id).value.trim()) filled++;
+    });
+    if (document.getElementById('q5_other').value.trim()) filled++;
+
+    // Q6: rank list always counts as filled (default order is valid)
+    filled++;
+
+    // Q7: review_focus
+    if (document.querySelector('input[name="review_focus"]:checked')) filled++;
+
+    // Q8: comparisons (at least one checked)
+    if (document.querySelectorAll('input[name="comparisons"]:checked').length > 0) filled++;
+
+    // Q9: goals
+    if (document.querySelector('input[name="goals_status"]:checked')) filled++;
+
+    // Q10: final thoughts (optional, counts if filled)
+    if (document.getElementById('q10_final_thoughts').value.trim()) filled++;
+
+    const pct = Math.round((filled / total) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = `${filled} of ${total} completed`;
+  }
+
+  // Attach listeners for progress
+  document.querySelectorAll('[data-track]').forEach(el => {
+    el.addEventListener('input', updateProgress);
+    el.addEventListener('change', updateProgress);
+  });
+
+  // Initial progress calc
+  updateProgress();
+
+  // ── Form data collection ──
+  function getFormData() {
+    const fd = new FormData(document.getElementById('clientIntakeForm'));
+    const data = {};
+
+    // Simple text fields
+    ['tenant_name', 'tenant_id', 'review_period', 'client_wins', 'client_challenges',
+     'client_priorities', 'spotlight_locations', 'additional_context',
+     'review_focus', 'goals_status', 'goals_text', 'final_thoughts'].forEach(key => {
+      data[key] = fd.get(key) || '';
+    });
+
+    // Multi-select comparisons
+    data.comparisons = fd.getAll('comparisons');
+
+    // KPI ranking
+    data.kpi_ranking = [...document.querySelectorAll('#kpiRankList .rank-item')]
+      .map((el, i) => ({ rank: i + 1, kpi: el.dataset.kpi, label: el.querySelector('.rank-label').textContent }));
+
+    return data;
+  }
+
+  function toYAML(data) {
+    const ts = new Date().toISOString();
+    let y = `# QBR Client Intake Form\n`;
+    y += `# Generated: ${ts}\n`;
+    y += `# Form: Client-Facing (Form B)\n`;
+    y += `---\n`;
+    y += `form_type: client_intake\n`;
+    y += `generated_at: "${ts}"\n\n`;
+
+    y += `tenant:\n`;
+    y += `  name: "${esc(data.tenant_name)}"\n`;
+    y += `  id: "${esc(data.tenant_id)}"\n`;
+    y += `  review_period: "${esc(data.review_period)}"\n\n`;
+
+    y += `# ── Text Responses ──\n`;
+    y += `client_perspective:\n`;
+    y += `  wins: |\n${indent(data.client_wins || 'N/A')}\n`;
+    y += `  challenges: |\n${indent(data.client_challenges || 'N/A')}\n`;
+    y += `  priorities_next_quarter: |\n${indent(data.client_priorities || 'N/A')}\n`;
+    y += `  spotlight_locations: |\n${indent(data.spotlight_locations || 'N/A')}\n`;
+    y += `  additional_context: |\n${indent(data.additional_context || 'N/A')}\n\n`;
+
+    y += `# ── Selections ──\n`;
+    y += `preferences:\n`;
+    y += `  kpi_priority_ranking:\n`;
+    data.kpi_ranking.forEach(k => {
+      y += `    - rank: ${k.rank}\n`;
+      y += `      kpi: "${k.kpi}"\n`;
+      y += `      label: "${esc(k.label)}"\n`;
+    });
+    y += `\n`;
+    y += `  review_focus: "${esc(data.review_focus || 'not_selected')}"\n\n`;
+
+    y += `  comparison_axes:\n`;
+    if (data.comparisons.length === 0) {
+      y += `    - qoq  # default\n`;
+    } else {
+      data.comparisons.forEach(c => { y += `    - ${c}\n`; });
+    }
+    y += `\n`;
+
+    y += `  goals:\n`;
+    y += `    status: "${esc(data.goals_status || 'not_selected')}"\n`;
+    if (data.goals_status === 'share_new' && data.goals_text) {
+      y += `    targets: |\n${indent(data.goals_text)}\n`;
+    }
+    y += `\n`;
+
+    y += `# ── Final Thoughts ──\n`;
+    y += `final_thoughts: |\n${indent(data.final_thoughts || 'N/A')}\n`;
+
+    return y;
+  }
+
+  function esc(s) { return (s || '').replace(/"/g, '\\"'); }
+  function indent(text) { return (text || '').split('\n').map(l => '    ' + l).join('\n'); }
+
+  function previewYAML() {
+    const data = getFormData();
+    document.getElementById('yamlContent').textContent = toYAML(data);
+    document.getElementById('yamlPreview').classList.add('visible');
+  }
+
+  function copyYAML() {
+    const yaml = document.getElementById('yamlContent').textContent;
+    navigator.clipboard.writeText(yaml).then(() => showToast('Copied to clipboard', 'success'))
+      .catch(() => showToast('Copy failed', 'error'));
+  }
+
+  function downloadYAML() {
+    const data = getFormData();
+    const yaml = toYAML(data);
+    const tenant = (data.tenant_name || 'tenant').toLowerCase().replace(/\s+/g, '_');
+    const period = (data.review_period || 'period').replace(/\s+/g, '-');
+    const filename = `client_intake_${tenant}_${period}.yaml`;
+
+    const blob = new Blob([yaml], { type: 'text/yaml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`Downloaded ${filename}`, 'success');
+  }
+
+  function validateForm() {
+    const required = [
+      { id: 'q1_wins', name: 'Biggest wins' },
+      { id: 'q2_challenges', name: 'Challenges' },
+      { id: 'q3_priorities', name: 'Priorities' },
+      { id: 'q4_spotlight', name: 'Spotlight locations' }
+    ];
+
+    for (const f of required) {
+      if (!document.getElementById(f.id).value.trim()) {
+        showToast(`Please fill in "${f.name}"`, 'error');
+        document.getElementById(f.id).focus();
+        return false;
+      }
+    }
+
+    if (!document.querySelector('input[name="review_focus"]:checked')) {
+      showToast('Please select what would make this QBR most valuable', 'error');
+      return false;
+    }
+    if (!document.querySelector('input[name="goals_status"]:checked')) {
+      showToast('Please answer the goals question', 'error');
+      return false;
+    }
+
+    const goalsSel = document.querySelector('input[name="goals_status"]:checked');
+    if (goalsSel && goalsSel.value === 'share_new' && !document.getElementById('goalsText').value.trim()) {
+      showToast('Please enter your goal targets or select a different goals option', 'error');
+      document.getElementById('goalsText').focus();
+      return false;
+    }
+
+    return true;
+  }
+
+  document.getElementById('clientIntakeForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (!validateForm()) return;
+    downloadYAML();
+    showToast('Client intake submitted successfully', 'success');
+  });
+
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+</script>
+
+</body>
+</html>
